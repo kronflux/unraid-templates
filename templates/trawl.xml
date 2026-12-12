@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Trawl</Name>
+  <Repository>ghcr.io/germondai/trawl:latest</Repository>
+  <Registry>https://ghcr.io/germondai/trawl</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/germondai/trawl/issues</Support>
+  <Project>https://github.com/germondai/trawl</Project>
+  <ReadMe>https://raw.githubusercontent.com/germondai/trawl/refs/heads/dev/README.md</ReadMe>
+  <Overview>Trawl is a self-hosted web scraping engine and a FlareSolverr / Byparr drop-in replacement. It bypasses JS challenges and captchas (Cloudflare, Turnstile, Interstitial, reCAPTCHA v2, hCaptcha and GeeTest) and returns cookies and user-agent over a FlareSolverr-compatible API on port 8191. Works out of the box with Prowlarr, Jackett, Sonarr, Radarr and the rest of the *arr stack.
+
+Powered by a fingerprint-patched Camoufox (Firefox) browser pool with a 4-tier escalation strategy: plain HTTP fetch, cached browser session, fresh browser solve, residential proxy.
+
+Runs standalone with an in-memory session cache. Optional: a separate Redis container, upstream proxies, a MITM forward proxy, local Whisper or vision models for CAPTCHAs, and a metrics dashboard (WebUI, enable it and set a token in the advanced view).
+
+Older CPUs without AVX2: change Repository to ghcr.io/germondai/trawl:baseline.
+
+Note: the browser pool needs a larger shared-memory segment. The template sets --shm-size=1g in Extra Parameters. Do not remove it.</Overview>
+  <Category>Downloaders:</Category>
+  <WebUI>http://[IP]:[PORT:8191]/dashboard</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/kronflux/unraid-templates/main/templates/trawl.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/kronflux/unraid-templates/main/images/trawl.png</Icon>
+  <ExtraParams>--shm-size=1g</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>Internet access is required. Allow roughly 1&#160;GB of RAM per browser in the pool (Browser Pool Size), plus about 380&#160;MB per DataDome browser.</Requires>
+  <ExtraSearchTerms>flaresolverr byparr cloudflare captcha turnstile scraping prowlarr jackett sonarr radarr camoufox</ExtraSearchTerms>
+  <Config Name="API Port" Target="8191" Default="8191" Mode="tcp" Description="FlareSolverr-compatible API port. Point Prowlarr or Jackett at http://[UNRAID-IP]:8191/. The dashboard is served on this port at /dashboard." Type="Port" Display="always" Required="true" Mask="false">8191</Config>
+  <Config Name="Browser Pool Size" Target="BROWSER_POOL_SIZE" Default="1" Mode="" Description="Number of warm browsers. Each uses roughly 1 GB of RAM. Raise it for more parallel solves. Empty means 1." Type="Variable" Display="always" Required="false" Mask="false">1</Config>
+  <Config Name="Appdata" Target="/data" Default="/mnt/user/appdata/trawl" Mode="rw" Description="Persistent state: the MITM proxy CA (/data/proxy-ca) and the dashboard history database (/data/metrics)." Type="Path" Display="advanced" Required="false" Mask="false">/mnt/user/appdata/trawl</Config>
+  <Config Name="Session Cache" Target="SESSION_CACHE_DRIVER" Default="memory|redis" Mode="" Description="Where solved cookies and browser sessions are cached. memory needs nothing else. redis also needs Redis URL below. Do not leave this empty: Trawl then falls back to redis, and without a Redis URL nothing is cached." Type="Variable" Display="advanced" Required="false" Mask="false">memory</Config>
+  <Config Name="Redis URL" Target="REDIS_URL" Default="" Mode="" Description="Only used when Session Cache is redis, e.g. redis://[REDIS-IP]:6379. A separate Redis container keeps sessions across restarts. Empty means no Redis." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Session TTL (seconds)" Target="REDIS_SESSION_TTL_SECONDS" Default="3600" Mode="" Description="How long a cached session lives, for both memory and redis. Empty means 3600." Type="Variable" Display="advanced" Required="false" Mask="false">3600</Config>
+  <Config Name="Cold Boot" Target="BROWSER_COLD_BOOT" Default="false|true" Mode="" Description="true skips launching browsers at startup; the first request that needs a browser starts them. Saves memory on an idle server at the cost of a slower first request." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Browser Idle Timeout (ms)" Target="BROWSER_IDLE_TIMEOUT_MS" Default="0" Mode="" Description="Close browsers after this long without use, e.g. 1800000 for 30 minutes. They restart on the next request. 0 or empty keeps them warm." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
+  <Config Name="Max Content Processes" Target="BROWSER_MAX_CONTENT_PROCESSES" Default="2" Mode="" Description="Maximum Firefox content processes per browser. Lower it to 1 to save memory. Empty means 2." Type="Variable" Display="advanced" Required="false" Mask="false">2</Config>
+  <Config Name="Block Ads" Target="BROWSER_BLOCK_ADS" Default="true|false" Mode="" Description="true loads uBlock Origin in each browser. false reduces extension overhead but lets ads and trackers load." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="DataDome Browsers" Target="BROWSER_HEADFUL_POOL_SIZE" Default="0" Mode="" Description="Extra headful browsers (about 380 MB each), on top of Browser Pool Size, for sites protected by DataDome. Set 1 to scrape those sites. Empty means 0." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
+  <Config Name="Proxy URL" Target="PROXY_URL" Default="" Mode="" Description="Optional Tier 3 proxy: http://host:port, http://user:pass@host:port or socks5://host:port. Separate several with commas to make a pool. Empty means no proxy." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Residential Proxy URL" Target="RESIDENTIAL_PROXY_URL" Default="" Mode="" Description="Optional Tier 4 (last resort) residential proxy, same formats as Proxy URL. Empty disables Tier 4." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Proxy Selection" Target="SCRAPE_PROXY_SELECTION" Default="failover|roundrobin|random" Mode="" Description="How a proxy is picked from a pool. failover keeps one proxy per domain until it fails; roundrobin and random pick a healthy one per request." Type="Variable" Display="advanced" Required="false" Mask="false">failover</Config>
+  <Config Name="Enable MITM Proxy" Target="MITM_ENABLED" Default="false|true" Mode="" Description="Optional browser-backed HTTP/HTTPS forward proxy on the MITM Proxy Port. Clients must trust its CA, downloaded from http://[UNRAID-IP]:8191/proxy-ca.crt. Only expose it to trusted clients: a client that trusts the CA can be impersonated to any host." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="MITM Proxy Port" Target="8192" Default="8192" Mode="tcp" Description="Host port for the MITM forward proxy. Only used when Enable MITM Proxy is true." Type="Port" Display="advanced" Required="false" Mask="false">8192</Config>
+  <Config Name="MITM Max Tier" Target="MITM_MAX_TIER" Default="" Mode="" Description="Highest escalation tier the MITM proxy may use, 1 to 4 (e.g. 3 keeps it off residential proxies). Empty allows up to 4." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="MITM Debug" Target="MITM_DEBUG" Default="false|true" Mode="" Description="true logs one line per proxied request (noisy). Errors are always logged." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="STT URL" Target="STT_URL" Default="" Mode="" Description="Optional Whisper-compatible speech-to-text endpoint for reCAPTCHA audio, e.g. http://[WHISPER-IP]:8080/inference. Empty uses Google's free endpoint." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="STT API Key" Target="STT_API_KEY" Default="" Mode="" Description="Optional API key sent only to the STT URL. Empty sends no key." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="STT Model" Target="STT_MODEL" Default="" Mode="" Description="Model name sent to the STT URL. Empty means whisper-1." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Vision URL" Target="VISION_URL" Default="" Mode="" Description="Optional OpenAI-compatible chat completions endpoint with image input, used for hCaptcha image challenges. Challenge screenshots are sent to it. Needs Vision Model too. Empty disables vision solving." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Vision API Key" Target="VISION_API_KEY" Default="" Mode="" Description="Optional API key sent only to the Vision URL. Empty sends no key." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Vision Model" Target="VISION_MODEL" Default="" Mode="" Description="Model name for the Vision URL, e.g. gpt-4o. Required together with Vision URL. Empty disables vision solving." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Paid CAPTCHA Solver" Target="CAPTCHA_SOLVER" Default="none|2captcha" Mode="" Description="Optional paid fallback for reCAPTCHA v2 and Turnstile. 2captcha requires 2Captcha API Key below, or the container will not start." Type="Variable" Display="advanced" Required="false" Mask="false">none</Config>
+  <Config Name="2Captcha API Key" Target="TWOCAPTCHA_API_KEY" Default="" Mode="" Description="API key for 2Captcha. Only used when Paid CAPTCHA Solver is 2captcha; a key alone does not enable it." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Enable Dashboard" Target="METRICS_DASHBOARD_ENABLED" Default="false|true" Mode="" Description="true serves the metrics dashboard at /dashboard (the WebUI link). Without a Dashboard Token it is open to anyone who can reach port 8191, so set a token." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Dashboard Token" Target="METRICS_DASHBOARD_TOKEN" Default="" Mode="" Description="Password for the dashboard data, at least 32 characters, or the container will not start. Setting a token also enables the dashboard. Generate one with: openssl rand -hex 32" Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Browser Locale" Target="BROWSER_LOCALE" Default="" Mode="" Description="Browser language. auto follows the country of the egress IP, or a tag such as pt-BR pins it. Any other value stops the container. Empty means en-US." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Browser OS" Target="BROWSER_OS" Default="" Mode="" Description="Pin the advertised operating system to linux. windows and macos need fonts this image does not include. Any other value stops the container. Empty rotates the installed profiles." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Log Level" Target="LOG_LEVEL" Default="info|warn|error|debug|silent" Mode="" Description="Container log verbosity." Type="Variable" Display="advanced" Required="false" Mask="false">info</Config>
+  <Config Name="Time Zone" Target="TZ" Default="UTC" Mode="" Description="Time zone for log timestamps, e.g. America/Edmonton. Empty means UTC." Type="Variable" Display="advanced" Required="false" Mask="false">UTC</Config>
+</Container>
