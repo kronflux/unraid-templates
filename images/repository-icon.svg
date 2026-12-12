@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="kronflux Unraid templates">
+  <rect width="128" height="128" rx="28" fill="#1e2127"/>
+  <rect x="28" y="30" width="72" height="18" rx="5" fill="#f15a2c"/>
+  <rect x="28" y="55" width="72" height="18" rx="5" fill="#f15a2c" fill-opacity="0.75"/>
+  <rect x="28" y="80" width="72" height="18" rx="5" fill="#f15a2c" fill-opacity="0.5"/>
+  <circle cx="40" cy="39" r="3.5" fill="#1e2127"/>
+  <circle cx="40" cy="64" r="3.5" fill="#1e2127"/>
+  <circle cx="40" cy="89" r="3.5" fill="#1e2127"/>
+</svg>

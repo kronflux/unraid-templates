@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<CommunityApplications>
+  <Profile>
+Unraid Docker templates maintained by kronflux.
+
+- **Trawl**: a self-hosted FlareSolverr and Byparr replacement that solves Cloudflare and captcha challenges for Prowlarr, Jackett and the rest of the *arr stack. It runs standalone, with optional Redis, upstream proxies, CAPTCHA services and a metrics dashboard. Documentation: https://docs.trawltools.com. Setup and upgrade notes: https://github.com/kronflux/unraid-templates/blob/main/docs/trawl.md
+- **UniFi OS Server**: Ubiquiti's self-hosted platform for managing UniFi devices, packaged as a single container.
+
+For problems with an application itself, use the issue tracker linked in its template. For problems with a template, open an issue in this repository.
+  </Profile>
+  <Icon>https://raw.githubusercontent.com/kronflux/unraid-templates/main/images/repository-icon.svg</Icon>
+  <WebPage>https://github.com/kronflux/unraid-templates</WebPage>
+</CommunityApplications>
